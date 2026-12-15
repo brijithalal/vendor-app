@@ -6,29 +6,22 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EmptyState } from '@/components/EmptyState';
 import { ProductCard } from '@/components/ProductCard';
-import { SearchField } from '@/components/SearchField';
-import { SummaryCard } from '@/components/SummaryCard';
 import { colors, radius, spacing, typography } from '@/constants/theme';
 import { useProducts } from '@/context/ProductContext';
-import { useProductSearch } from '@/hooks/useProductSearch';
 import type { Product } from '@/types/product';
 
 export default function MyProductsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { products } = useProducts();
-  const { query, setQuery, results } = useProductSearch(products);
-
   const listRef = useRef<FlatList<Product>>(null);
 
-  const hasProducts = products.length > 0;
   const newestProductId = products[0]?.id;
 
-  // A newly added product goes first, so clear any search and scroll up to reveal it.
+  // A newly added product goes first, so scroll up to reveal it.
   useEffect(() => {
-    setQuery('');
     listRef.current?.scrollToOffset({ offset: 0, animated: false });
-  }, [newestProductId, setQuery]);
+  }, [newestProductId]);
 
   const openProduct = useCallback(
     (id: string) => router.push({ pathname: '/product/[id]', params: { id } }),
@@ -57,33 +50,15 @@ export default function MyProductsScreen() {
 
       <FlatList
         ref={listRef}
-        data={results}
+        data={products}
         keyExtractor={(product) => product.id}
         renderItem={({ item }) => <ProductCard product={item} onPress={openProduct} />}
         ItemSeparatorComponent={ItemSeparator}
-        ListHeaderComponent={
-          <View style={styles.listHeader}>
-            <SummaryCard total={products.length} />
-            {hasProducts && <SearchField value={query} onChangeText={setQuery} />}
-          </View>
-        }
-        ListEmptyComponent={
-          hasProducts ? (
-            <EmptyState
-              icon="search"
-              title="No matching products"
-              description="Try searching for a different product name."
-            />
-          ) : (
-            <EmptyState />
-          )
-        }
+        ListEmptyComponent={<EmptyState />}
         contentContainerStyle={[
           styles.listContent,
           { paddingBottom: insets.bottom + spacing.xl },
         ]}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
       />
     </View>
@@ -135,10 +110,6 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.xs,
-  },
-  listHeader: {
-    gap: spacing.lg,
-    marginBottom: spacing.lg,
   },
   separator: {
     height: spacing.md,
