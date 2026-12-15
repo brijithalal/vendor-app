@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "vendor-app",
+    "name": "Vendor Mini-App",
     "slug": "vendor-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -20,6 +20,13 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "scheme": "vendorapp",
+    "experiments": {
+      "typedRoutes": true
     }
   }
 }
