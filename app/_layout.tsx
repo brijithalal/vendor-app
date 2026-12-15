@@ -16,7 +16,7 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="index" options={{ title: 'My Products', headerShown: false }} />
-        <Stack.Screen name="add-product" options={{ title: 'Add Product' }} />
+        <Stack.Screen name="add-product" options={{ title: 'Add Product', headerShown: false }} />
         <Stack.Screen name="product/[id]" options={{ title: 'Product Details' }} />
       </Stack>
       <StatusBar style="light" />

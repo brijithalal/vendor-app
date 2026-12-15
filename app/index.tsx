@@ -1,6 +1,6 @@
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,6 +11,7 @@ import { SummaryCard } from '@/components/SummaryCard';
 import { colors, radius, spacing, typography } from '@/constants/theme';
 import { useProducts } from '@/context/ProductContext';
 import { useProductSearch } from '@/hooks/useProductSearch';
+import type { Product } from '@/types/product';
 
 export default function MyProductsScreen() {
   const router = useRouter();
@@ -18,7 +19,16 @@ export default function MyProductsScreen() {
   const { products } = useProducts();
   const { query, setQuery, results } = useProductSearch(products);
 
+  const listRef = useRef<FlatList<Product>>(null);
+
   const hasProducts = products.length > 0;
+  const newestProductId = products[0]?.id;
+
+  // A newly added product goes first, so clear any search and scroll up to reveal it.
+  useEffect(() => {
+    setQuery('');
+    listRef.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [newestProductId, setQuery]);
 
   const openProduct = useCallback(
     (id: string) => router.push({ pathname: '/product/[id]', params: { id } }),
@@ -46,6 +56,7 @@ export default function MyProductsScreen() {
       </View>
 
       <FlatList
+        ref={listRef}
         data={results}
         keyExtractor={(product) => product.id}
         renderItem={({ item }) => <ProductCard product={item} onPress={openProduct} />}

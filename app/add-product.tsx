@@ -1,23 +1,250 @@
-import { StyleSheet, View } from 'react-native';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
+import { useRouter } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type TextInputInstance,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { EmptyState } from '@/components/EmptyState';
-import { colors } from '@/constants/theme';
+import { FormField } from '@/components/FormField';
+import { ProductImageField } from '@/components/ProductImageField';
+import { colors, radius, spacing, typography } from '@/constants/theme';
+import { useProducts } from '@/context/ProductContext';
+import { useProductForm } from '@/hooks/useProductForm';
+import { useRevealFocusedField } from '@/hooks/useRevealFocusedField';
+import { parsePrice, type ProductField } from '@/utils/validateProduct';
+
+// On Android the window may also resize for the keyboard. "padding" would then briefly
+// shrink the form twice, collapsing it on small screens and dropping the input's focus.
+const keyboardBehavior = Platform.OS === 'ios' ? 'padding' : 'height';
 
 export default function AddProductScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { addProduct } = useProducts();
+  const { values, errors, setValue, setError, validate } = useProductForm();
+  const { scrollRef, fieldProps, onScrollViewLayout } = useRevealFocusedField<ProductField>();
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  // State updates on the next render; the ref also blocks a second tap before that.
+  const hasSubmitted = useRef(false);
+
+  const nameRef = useRef<TextInputInstance>(null);
+  const priceRef = useRef<TextInputInstance>(null);
+  const descriptionRef = useRef<TextInputInstance>(null);
+
+  const handleImageChange = useCallback((uri: string) => setValue('image', uri), [setValue]);
+
+  const handleImageError = () => {
+    setValue('image', '');
+    setError('image', "This photo couldn't be loaded. Please choose another.");
+  };
+
+  const handleSubmit = () => {
+    if (hasSubmitted.current) return;
+
+    const invalidField = validate();
+    const price = parsePrice(values.price);
+
+    if (invalidField || price === null) {
+      if (invalidField === 'image') {
+        Keyboard.dismiss();
+        scrollRef.current?.scrollTo({ y: 0 });
+      } else {
+        const inputs = { name: nameRef, price: priceRef, description: descriptionRef };
+        inputs[invalidField ?? 'price'].current?.focus();
+      }
+      return;
+    }
+
+    hasSubmitted.current = true;
+    setIsSubmitting(true);
+    Keyboard.dismiss();
+
+    addProduct({
+      name: values.name.trim(),
+      price,
+      description: values.description.trim(),
+      image: values.image,
+      status: 'active',
+    });
+    router.dismissTo('/');
+  };
+
   return (
-    <View style={styles.container}>
-      <EmptyState
-        icon="add"
-        title="Add Product"
-        description="The product form will be added in the next phase."
-      />
-    </View>
+    <KeyboardAvoidingView behavior={keyboardBehavior} style={styles.screen}>
+      <View style={[styles.header, { paddingTop: insets.top + spacing.lg }]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+          hitSlop={8}
+          onPress={() => router.dismissTo('/')}
+          style={({ pressed }) => [styles.backButton, pressed && styles.backButtonPressed]}
+        >
+          <Ionicons name="arrow-back" size={22} color={colors.textPrimary} />
+        </Pressable>
+        <View style={styles.headerText}>
+          <Text style={styles.heading} accessibilityRole="header">
+            Add Product
+          </Text>
+          <Text style={styles.subtitle}>Add a new product to your inventory</Text>
+        </View>
+      </View>
+
+      <ScrollView
+        ref={scrollRef}
+        onLayout={onScrollViewLayout}
+        style={styles.scroll}
+        contentContainerStyle={styles.form}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        showsVerticalScrollIndicator={false}
+      >
+        <ProductImageField
+          uri={values.image}
+          error={errors.image}
+          onChange={handleImageChange}
+          onLoadError={handleImageError}
+        />
+        <FormField
+          {...fieldProps('name')}
+          ref={nameRef}
+          label="Product Name"
+          placeholder="Enter product name"
+          value={values.name}
+          error={errors.name}
+          onChangeText={(text) => setValue('name', text)}
+          maxLength={80}
+          autoCapitalize="words"
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => priceRef.current?.focus()}
+        />
+        <FormField
+          {...fieldProps('price')}
+          ref={priceRef}
+          label="Price (₹)"
+          placeholder="Enter price in INR"
+          value={values.price}
+          error={errors.price}
+          onChangeText={(text) => setValue('price', text)}
+          maxLength={10}
+          keyboardType="decimal-pad"
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => descriptionRef.current?.focus()}
+        />
+        <FormField
+          {...fieldProps('description')}
+          ref={descriptionRef}
+          label="Description"
+          placeholder="Describe your product..."
+          value={values.description}
+          error={errors.description}
+          onChangeText={(text) => setValue('description', text)}
+          maxLength={300}
+          multiline
+        />
+      </ScrollView>
+
+      <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Add Product"
+          accessibilityState={{ disabled: isSubmitting, busy: isSubmitting }}
+          disabled={isSubmitting}
+          onPress={handleSubmit}
+          style={({ pressed }) => [
+            styles.submit,
+            (pressed || isSubmitting) && styles.submitDimmed,
+          ]}
+        >
+          {isSubmitting ? (
+            <ActivityIndicator color={colors.background} />
+          ) : (
+            <Text style={styles.submitText}>Add Product</Text>
+          )}
+        </Pressable>
+      </View>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.lg,
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.lg,
+  },
+  backButton: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+  },
+  backButtonPressed: {
+    backgroundColor: colors.surface,
+  },
+  headerText: {
+    flex: 1,
+  },
+  heading: {
+    ...typography.heading,
+    fontSize: 24,
+    color: colors.textPrimary,
+  },
+  subtitle: {
+    ...typography.body,
+    marginTop: 2,
+    color: colors.textSecondary,
+  },
+  scroll: {
+    flex: 1,
+  },
+  form: {
+    gap: spacing.xl,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.xl,
+  },
+  footer: {
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.md,
+    backgroundColor: colors.background,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  submit: {
+    height: 54,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.accent,
+    borderRadius: radius.md,
+  },
+  submitDimmed: {
+    opacity: 0.7,
+  },
+  submitText: {
+    ...typography.cardTitle,
+    color: colors.background,
   },
 });
