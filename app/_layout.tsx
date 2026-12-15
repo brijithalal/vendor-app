@@ -1,9 +1,15 @@
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 
 import { ProductsGate } from '@/components/ProductsGate';
 import { colors } from '@/constants/theme';
 import { ProductProvider } from '@/context/ProductContext';
+
+// ProductsGate hides the native splash screen once its own matching one is visible.
+SplashScreen.preventAutoHideAsync().catch(() => {
+  // Not fatal: the splash screen just hides earlier.
+});
 
 export default function RootLayout() {
   return (
