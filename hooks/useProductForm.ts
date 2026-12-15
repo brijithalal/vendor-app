@@ -11,9 +11,9 @@ import {
 
 const emptyValues: ProductFormValues = { image: '', name: '', price: '', description: '' };
 
-/** Holds the draft text and error messages of the Add Product form. */
-export function useProductForm() {
-  const [values, setValues] = useState(emptyValues);
+/** Holds the draft text and error messages of the Add/Edit Product form. */
+export function useProductForm(initialValues: ProductFormValues = emptyValues) {
+  const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<ProductFormErrors>({});
 
   const setValue = useCallback((field: ProductField, value: string) => {

@@ -16,7 +16,7 @@ export function ProductsGate({ children }: { children: ReactNode }) {
       <View style={styles.screen}>
         <ActivityIndicator
           size="large"
-          color={colors.accent}
+          color={colors.accentText}
           accessibilityLabel="Loading products"
           style={styles.spinner}
         />
@@ -70,6 +70,6 @@ const styles = StyleSheet.create({
   },
   retryText: {
     ...typography.cardTitle,
-    color: colors.background,
+    color: colors.onAccent,
   },
 });

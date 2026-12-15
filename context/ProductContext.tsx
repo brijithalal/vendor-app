@@ -12,7 +12,7 @@ import {
 import { deleteProductImage, saveProductImage } from '@/services/productImages';
 import { loadProducts, saveProducts } from '@/services/productStorage';
 import { sampleProducts } from '@/services/sampleProducts';
-import type { NewProduct, Product, ProductStatus } from '@/types/product';
+import type { NewProduct, Product, ProductDetails, ProductStatus } from '@/types/product';
 
 type LoadStatus = 'loading' | 'ready' | 'error';
 
@@ -24,6 +24,10 @@ interface ProductContextValue {
   /** Saves the product and its photo. Rejects, changing nothing, if they can't be saved. */
   addProduct: (product: NewProduct) => Promise<Product>;
   getProductById: (id: string) => Product | undefined;
+  /** Saves the edited details and any new photo. Rejects, changing nothing, on failure. */
+  updateProduct: (id: string, details: ProductDetails) => Promise<void>;
+  /** Removes the product and its photo. Rejects, changing nothing, on failure. */
+  deleteProduct: (id: string) => Promise<void>;
   /** Rejects, changing nothing, if the new status can't be saved. */
   updateProductStatus: (id: string, status: ProductStatus) => Promise<void>;
 }
@@ -100,6 +104,41 @@ export function ProductProvider({ children }: { children: ReactNode }) {
     [products],
   );
 
+  const updateProduct = useCallback(
+    async (id: string, details: ProductDetails) => {
+      const previous = savedProducts.current.find((product) => product.id === id);
+      if (!previous) throw new Error(`Product ${id} not found`);
+
+      const hasNewImage = details.image !== previous.image;
+      // A new file name keeps the old photo intact until the change is saved.
+      const image = hasNewImage
+        ? await saveProductImage(details.image, `${id}-${Date.now()}`)
+        : previous.image;
+
+      try {
+        await changeProducts((current) =>
+          current.map((product) =>
+            product.id === id ? { ...product, ...details, image } : product,
+          ),
+        );
+      } catch (error) {
+        if (hasNewImage) deleteProductImage(image);
+        throw error;
+      }
+      if (hasNewImage) deleteProductImage(previous.image);
+    },
+    [changeProducts],
+  );
+
+  const deleteProduct = useCallback(
+    async (id: string) => {
+      const previous = savedProducts.current.find((product) => product.id === id);
+      await changeProducts((current) => current.filter((product) => product.id !== id));
+      if (previous) deleteProductImage(previous.image);
+    },
+    [changeProducts],
+  );
+
   const updateProductStatus = useCallback(
     (id: string, status: ProductStatus) =>
       changeProducts((current) =>
@@ -109,8 +148,26 @@ export function ProductProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ products, loadStatus, retryLoad, addProduct, getProductById, updateProductStatus }),
-    [products, loadStatus, retryLoad, addProduct, getProductById, updateProductStatus],
+    () => ({
+      products,
+      loadStatus,
+      retryLoad,
+      addProduct,
+      getProductById,
+      updateProduct,
+      deleteProduct,
+      updateProductStatus,
+    }),
+    [
+      products,
+      loadStatus,
+      retryLoad,
+      addProduct,
+      getProductById,
+      updateProduct,
+      deleteProduct,
+      updateProductStatus,
+    ],
   );
 
   return <ProductContext.Provider value={value}>{children}</ProductContext.Provider>;

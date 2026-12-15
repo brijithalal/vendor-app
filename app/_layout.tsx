@@ -23,6 +23,10 @@ export default function RootLayout() {
             options={{ title: 'Add Product', headerShown: false }}
           />
           <Stack.Screen
+            name="edit-product/[id]"
+            options={{ title: 'Edit Product', headerShown: false }}
+          />
+          <Stack.Screen
             name="product/index"
             options={{ title: 'Product Details', headerShown: false }}
           />
@@ -32,7 +36,7 @@ export default function RootLayout() {
           />
         </Stack>
       </ProductsGate>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
     </ProductProvider>
   );
 }

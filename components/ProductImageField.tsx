@@ -39,7 +39,7 @@ export function ProductImageField({ uri, error, onChange, onLoadError }: Product
             style={styles.placeholder}
           >
             <View style={styles.iconCircle}>
-              <Ionicons name="camera-outline" size={30} color={colors.accent} />
+              <Ionicons name="camera-outline" size={30} color={colors.accentText} />
             </View>
             <Text style={styles.title}>Add Product Photo</Text>
             <Text style={styles.hint}>Take a photo or choose from gallery</Text>
@@ -91,7 +91,7 @@ interface PreviewProps {
 }
 
 function Preview({ uri, onRemove, onLoadError }: PreviewProps) {
-  const [isLoading, setIsLoading] = useState(true);
+  const [status, setStatus] = useState<'loading' | 'loaded' | 'failed'>('loading');
 
   return (
     <>
@@ -100,12 +100,21 @@ function Preview({ uri, onRemove, onLoadError }: PreviewProps) {
         accessibilityLabel="Selected product photo"
         resizeMode="contain"
         resizeMethod="resize"
-        onLoad={() => setIsLoading(false)}
-        onError={onLoadError}
+        onLoad={() => setStatus('loaded')}
+        onError={() => {
+          setStatus('failed');
+          onLoadError();
+        }}
         style={styles.image}
       />
-      {isLoading && (
-        <ActivityIndicator color={colors.accent} style={StyleSheet.absoluteFill} />
+      {status === 'loading' && (
+        <ActivityIndicator color={colors.accentText} style={StyleSheet.absoluteFill} />
+      )}
+      {status === 'failed' && (
+        <View style={[StyleSheet.absoluteFill, styles.unavailable]}>
+          <Ionicons name="image-outline" size={48} color={colors.inactive} />
+          <Text style={styles.hint}>Image unavailable</Text>
+        </View>
       )}
       <Pressable
         accessibilityRole="button"
@@ -134,7 +143,7 @@ function ActionButton({ icon, label, onPress }: ActionButtonProps) {
       onPress={onPress}
       style={({ pressed }) => [styles.action, pressed && styles.actionPressed]}
     >
-      <Ionicons name={icon} size={18} color={colors.accent} />
+      <Ionicons name={icon} size={18} color={colors.accentText} />
       <Text style={styles.actionText}>{label}</Text>
     </Pressable>
   );
@@ -184,6 +193,10 @@ const styles = StyleSheet.create({
   image: {
     width: '100%',
     height: '100%',
+  },
+  unavailable: {
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   remove: {
     position: 'absolute',
@@ -247,6 +260,6 @@ const styles = StyleSheet.create({
   noticeAction: {
     ...typography.body,
     fontWeight: '600',
-    color: colors.accent,
+    color: colors.accentText,
   },
 });
