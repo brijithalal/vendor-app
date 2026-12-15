@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { FormField } from '@/components/FormField';
+import { FieldError, FormField } from '@/components/FormField';
 import { ProductImageField } from '@/components/ProductImageField';
 import { colors, radius, spacing, typography } from '@/constants/theme';
 import { useProducts } from '@/context/ProductContext';
@@ -35,6 +35,7 @@ export default function AddProductScreen() {
   const { scrollRef, fieldProps, onScrollViewLayout } = useRevealFocusedField<ProductField>();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   // State updates on the next render; the ref also blocks a second tap before that.
   const hasSubmitted = useRef(false);
 
@@ -49,7 +50,7 @@ export default function AddProductScreen() {
     setError('image', "This photo couldn't be loaded. Please choose another.");
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (hasSubmitted.current) return;
 
     const invalidField = validate();
@@ -68,16 +69,24 @@ export default function AddProductScreen() {
 
     hasSubmitted.current = true;
     setIsSubmitting(true);
+    setSaveFailed(false);
     Keyboard.dismiss();
 
-    addProduct({
-      name: values.name.trim(),
-      price,
-      description: values.description.trim(),
-      image: values.image,
-      status: 'active',
-    });
-    router.dismissTo('/');
+    try {
+      await addProduct({
+        name: values.name.trim(),
+        price,
+        description: values.description.trim(),
+        image: values.image,
+        status: 'active',
+      });
+      router.dismissTo('/');
+    } catch (error) {
+      if (__DEV__) console.warn('Could not add product', error);
+      setSaveFailed(true);
+      setIsSubmitting(false);
+      hasSubmitted.current = false;
+    }
   };
 
   return (
@@ -157,6 +166,11 @@ export default function AddProductScreen() {
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
+        {saveFailed && (
+          <View style={styles.saveError}>
+            <FieldError message="Your product couldn't be saved. Please try again." />
+          </View>
+        )}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Add Product"
@@ -232,6 +246,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     borderTopWidth: 1,
     borderTopColor: colors.border,
+  },
+  saveError: {
+    marginBottom: spacing.md,
   },
   submit: {
     height: 54,
