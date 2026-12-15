@@ -19,8 +19,8 @@ export function SearchBar({ value, onChangeText }: SearchBarProps) {
         placeholder="Search products"
         placeholderTextColor={colors.inactive}
         selectionColor={colors.accent}
-        cursorColor={colors.accent}
-        keyboardAppearance="dark"
+        cursorColor={colors.accentText}
+        keyboardAppearance="light"
         autoCorrect={false}
         returnKeyType="search"
         style={styles.input}

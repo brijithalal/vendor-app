@@ -42,8 +42,8 @@ export function FormField({
         accessibilityHint={error}
         placeholderTextColor={colors.inactive}
         selectionColor={colors.accent}
-        cursorColor={colors.accent}
-        keyboardAppearance="dark"
+        cursorColor={colors.accentText}
+        keyboardAppearance="light"
         onFocus={() => {
           setIsFocused(true);
           onFocus?.();
@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top',
   },
   focused: {
-    borderColor: colors.accent,
+    borderColor: colors.accentText,
   },
   invalid: {
     borderColor: colors.error,

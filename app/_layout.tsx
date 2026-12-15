@@ -36,7 +36,7 @@ export default function RootLayout() {
           />
         </Stack>
       </ProductsGate>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
     </ProductProvider>
   );
 }

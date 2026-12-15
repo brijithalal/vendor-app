@@ -44,7 +44,7 @@ export function ProductImage({ uri, productName }: ProductImageProps) {
             style={styles.image}
           />
           {status === 'loading' && (
-            <ActivityIndicator color={colors.accent} style={StyleSheet.absoluteFill} />
+            <ActivityIndicator color={colors.accentText} style={StyleSheet.absoluteFill} />
           )}
         </>
       )}

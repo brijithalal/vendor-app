@@ -109,7 +109,7 @@ export default function ProductDetailScreen() {
                 (pressed || !!deleting) && styles.actionDimmed,
               ]}
             >
-              <Ionicons name="create-outline" size={20} color={colors.background} />
+              <Ionicons name="create-outline" size={20} color={colors.onAccent} />
               <Text style={[styles.actionText, styles.editText]}>Edit</Text>
             </Pressable>
           </View>
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
     color: colors.error,
   },
   editText: {
-    color: colors.background,
+    color: colors.onAccent,
   },
   summary: {
     alignItems: 'flex-start',
@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
     ...typography.label,
   },
   textActive: {
-    color: colors.accent,
+    color: colors.accentText,
   },
   textInactive: {
     color: colors.textSecondary,
@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
     ...typography.heading,
     fontSize: 22,
     marginTop: spacing.xs,
-    color: colors.accent,
+    color: colors.accentText,
   },
   card: {
     padding: spacing.lg,

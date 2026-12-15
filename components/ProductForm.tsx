@@ -200,7 +200,7 @@ export function ProductForm({
           ]}
         >
           {isSubmitting ? (
-            <ActivityIndicator color={colors.background} />
+            <ActivityIndicator color={colors.onAccent} />
           ) : (
             <Text style={styles.submitText}>{submitLabel}</Text>
           )}
@@ -279,6 +279,6 @@ const styles = StyleSheet.create({
   },
   submitText: {
     ...typography.cardTitle,
-    color: colors.background,
+    color: colors.onAccent,
   },
 });

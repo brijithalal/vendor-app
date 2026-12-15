@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
     ...typography.label,
   },
   textActive: {
-    color: colors.accent,
+    color: colors.accentText,
   },
   textInactive: {
     color: colors.inactive,

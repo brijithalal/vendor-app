@@ -39,7 +39,7 @@ export function ProductImageField({ uri, error, onChange, onLoadError }: Product
             style={styles.placeholder}
           >
             <View style={styles.iconCircle}>
-              <Ionicons name="camera-outline" size={30} color={colors.accent} />
+              <Ionicons name="camera-outline" size={30} color={colors.accentText} />
             </View>
             <Text style={styles.title}>Add Product Photo</Text>
             <Text style={styles.hint}>Take a photo or choose from gallery</Text>
@@ -108,7 +108,7 @@ function Preview({ uri, onRemove, onLoadError }: PreviewProps) {
         style={styles.image}
       />
       {status === 'loading' && (
-        <ActivityIndicator color={colors.accent} style={StyleSheet.absoluteFill} />
+        <ActivityIndicator color={colors.accentText} style={StyleSheet.absoluteFill} />
       )}
       {status === 'failed' && (
         <View style={[StyleSheet.absoluteFill, styles.unavailable]}>
@@ -143,7 +143,7 @@ function ActionButton({ icon, label, onPress }: ActionButtonProps) {
       onPress={onPress}
       style={({ pressed }) => [styles.action, pressed && styles.actionPressed]}
     >
-      <Ionicons name={icon} size={18} color={colors.accent} />
+      <Ionicons name={icon} size={18} color={colors.accentText} />
       <Text style={styles.actionText}>{label}</Text>
     </Pressable>
   );
@@ -260,6 +260,6 @@ const styles = StyleSheet.create({
   noticeAction: {
     ...typography.body,
     fontWeight: '600',
-    color: colors.accent,
+    color: colors.accentText,
   },
 });

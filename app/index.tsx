@@ -55,7 +55,7 @@ export default function MyProductsScreen() {
           onPress={openAddProduct}
           style={({ pressed }) => [styles.addButton, pressed && styles.addButtonPressed]}
         >
-          <Ionicons name="add" size={28} color={colors.background} />
+          <Ionicons name="add" size={28} color={colors.onAccent} />
         </Pressable>
       </View>
 
