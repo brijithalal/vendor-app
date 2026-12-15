@@ -1,6 +1,15 @@
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EmptyState } from '@/components/EmptyState';
@@ -15,8 +24,28 @@ export default function ProductDetailScreen() {
   const insets = useSafeAreaInsets();
   // The URL can be opened from outside the app, so the ID may be missing or unknown.
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { getProductById } = useProducts();
-  const product = id ? getProductById(id) : undefined;
+  const { getProductById, deleteProduct } = useProducts();
+  // Kept on screen while it is deleted, so "not found" doesn't flash before leaving.
+  const [deleting, setDeleting] = useState<Product | null>(null);
+  const product = deleting ?? (id ? getProductById(id) : undefined);
+
+  const handleDelete = async (target: Product) => {
+    setDeleting(target);
+
+    try {
+      await deleteProduct(target.id);
+      router.dismissTo('/');
+    } catch {
+      setDeleting(null);
+      Alert.alert("Couldn't delete product", 'Nothing was changed. Please try again.');
+    }
+  };
+
+  const confirmDelete = (target: Product) =>
+    Alert.alert('Delete product?', `"${target.name}" will be permanently deleted.`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: () => handleDelete(target) },
+    ]);
 
   return (
     <View style={styles.screen}>
@@ -36,15 +65,55 @@ export default function ProductDetailScreen() {
       </View>
 
       {product ? (
-        <ScrollView
-          contentContainerStyle={[
-            styles.content,
-            { paddingBottom: insets.bottom + spacing.xl },
-          ]}
-          showsVerticalScrollIndicator={false}
-        >
-          <ProductDetails product={product} />
-        </ScrollView>
+        <>
+          <ScrollView
+            contentContainerStyle={styles.content}
+            showsVerticalScrollIndicator={false}
+          >
+            <ProductDetails product={product} />
+          </ScrollView>
+
+          <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Delete product"
+              accessibilityState={{ disabled: !!deleting, busy: !!deleting }}
+              disabled={!!deleting}
+              onPress={() => confirmDelete(product)}
+              style={({ pressed }) => [
+                styles.action,
+                styles.deleteButton,
+                pressed && styles.actionDimmed,
+              ]}
+            >
+              {deleting ? (
+                <ActivityIndicator color={colors.error} />
+              ) : (
+                <>
+                  <Ionicons name="trash-outline" size={20} color={colors.error} />
+                  <Text style={[styles.actionText, styles.deleteText]}>Delete</Text>
+                </>
+              )}
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Edit product"
+              accessibilityState={{ disabled: !!deleting }}
+              disabled={!!deleting}
+              onPress={() =>
+                router.push({ pathname: '/edit-product/[id]', params: { id: product.id } })
+              }
+              style={({ pressed }) => [
+                styles.action,
+                styles.editButton,
+                (pressed || !!deleting) && styles.actionDimmed,
+              ]}
+            >
+              <Ionicons name="create-outline" size={20} color={colors.background} />
+              <Text style={[styles.actionText, styles.editText]}>Edit</Text>
+            </Pressable>
+          </View>
+        </>
       ) : (
         <EmptyState
           icon="alert-circle-outline"
@@ -82,11 +151,6 @@ function ProductDetails({ product }: { product: Product }) {
         <Text style={styles.label}>Description</Text>
         <Text style={styles.description}>
           {product.description || 'No description available.'}
-        </Text>
-        <View style={styles.divider} />
-        <Text style={styles.label}>Product ID</Text>
-        <Text style={styles.productId} selectable>
-          {product.id}
         </Text>
       </View>
     </>
@@ -128,6 +192,44 @@ const styles = StyleSheet.create({
     gap: spacing.xl,
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.xs,
+    paddingBottom: spacing.xl,
+  },
+  footer: {
+    flexDirection: 'row',
+    gap: spacing.md,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  action: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    height: 54,
+    borderRadius: radius.md,
+  },
+  actionDimmed: {
+    opacity: 0.7,
+  },
+  deleteButton: {
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.error,
+  },
+  editButton: {
+    backgroundColor: colors.accent,
+  },
+  actionText: {
+    ...typography.cardTitle,
+  },
+  deleteText: {
+    color: colors.error,
+  },
+  editText: {
+    color: colors.background,
   },
   summary: {
     alignItems: 'flex-start',
@@ -183,15 +285,6 @@ const styles = StyleSheet.create({
     ...typography.body,
     fontSize: 15,
     lineHeight: 23,
-    color: colors.textPrimary,
-  },
-  divider: {
-    height: 1,
-    marginVertical: spacing.lg,
-    backgroundColor: colors.border,
-  },
-  productId: {
-    ...typography.body,
     color: colors.textPrimary,
   },
 });

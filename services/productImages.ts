@@ -8,19 +8,21 @@ const getFolder = () => new Directory(Paths.document, FOLDER_NAME);
  * Copies a picked photo out of the cache, which the system may clear at any time,
  * into the app's documents folder. Returns the URI of the permanent copy.
  */
-export async function saveProductImage(uri: string, productId: string): Promise<string> {
+export async function saveProductImage(uri: string, name: string): Promise<string> {
   const folder = getFolder();
   folder.create({ intermediates: true, idempotent: true });
 
   const source = new File(uri);
-  const destination = new File(folder, `${productId}${source.extension || '.jpg'}`);
+  const destination = new File(folder, `${name}${source.extension || '.jpg'}`);
   await source.copy(destination);
 
   return destination.uri;
 }
 
-/** Removes a saved photo whose product could not be saved. */
+/** Removes a saved photo that no product uses. Sample photos are online, so there is no file. */
 export function deleteProductImage(uri: string): void {
+  if (!uri.startsWith('file:')) return;
+
   try {
     new File(uri).delete();
   } catch (error) {

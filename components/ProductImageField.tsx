@@ -91,7 +91,7 @@ interface PreviewProps {
 }
 
 function Preview({ uri, onRemove, onLoadError }: PreviewProps) {
-  const [isLoading, setIsLoading] = useState(true);
+  const [status, setStatus] = useState<'loading' | 'loaded' | 'failed'>('loading');
 
   return (
     <>
@@ -100,12 +100,21 @@ function Preview({ uri, onRemove, onLoadError }: PreviewProps) {
         accessibilityLabel="Selected product photo"
         resizeMode="contain"
         resizeMethod="resize"
-        onLoad={() => setIsLoading(false)}
-        onError={onLoadError}
+        onLoad={() => setStatus('loaded')}
+        onError={() => {
+          setStatus('failed');
+          onLoadError();
+        }}
         style={styles.image}
       />
-      {isLoading && (
+      {status === 'loading' && (
         <ActivityIndicator color={colors.accent} style={StyleSheet.absoluteFill} />
+      )}
+      {status === 'failed' && (
+        <View style={[StyleSheet.absoluteFill, styles.unavailable]}>
+          <Ionicons name="image-outline" size={48} color={colors.inactive} />
+          <Text style={styles.hint}>Image unavailable</Text>
+        </View>
       )}
       <Pressable
         accessibilityRole="button"
@@ -184,6 +193,10 @@ const styles = StyleSheet.create({
   image: {
     width: '100%',
     height: '100%',
+  },
+  unavailable: {
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   remove: {
     position: 'absolute',

@@ -12,7 +12,8 @@ interface ProductCardProps {
 }
 
 function ProductCardComponent({ product, onPress }: ProductCardProps) {
-  const [imageFailed, setImageFailed] = useState(false);
+  // Remembers which photo failed, so a replacement photo is still tried.
+  const [failedImage, setFailedImage] = useState<string | null>(null);
 
   const isActive = product.status === 'active';
   const statusLabel = isActive ? 'Active' : 'Inactive';
@@ -26,13 +27,13 @@ function ProductCardComponent({ product, onPress }: ProductCardProps) {
       style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
     >
       <View style={styles.thumbnail}>
-        {imageFailed ? (
+        {failedImage === product.image ? (
           <Ionicons name="image-outline" size={26} color={colors.inactive} />
         ) : (
           <Image
             source={{ uri: product.image }}
             style={styles.image}
-            onError={() => setImageFailed(true)}
+            onError={() => setFailedImage(product.image)}
           />
         )}
       </View>
