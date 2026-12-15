@@ -1,7 +1,7 @@
 import type { Product } from '@/types/product';
 
 const photo = (id: string) =>
-  `https://images.unsplash.com/photo-${id}?w=300&h=300&fit=crop&q=80&fm=jpg`;
+  `https://images.unsplash.com/photo-${id}?w=900&h=900&fit=crop&q=80&fm=jpg`;
 
 export const sampleProducts: Product[] = [
   {
