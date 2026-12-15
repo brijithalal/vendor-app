@@ -1,12 +1,21 @@
 import { useLocalSearchParams } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+
+import { EmptyState } from '@/components/EmptyState';
+import { colors } from '@/constants/theme';
+import { useProducts } from '@/context/ProductContext';
 
 export default function ProductDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { getProductById } = useProducts();
+  const product = getProductById(id);
 
   return (
     <View style={styles.container}>
-      <Text style={styles.text}>Product ID: {id}</Text>
+      <EmptyState
+        title={product?.name ?? 'Product not found'}
+        description={`Product ID: ${id}`}
+      />
     </View>
   );
 }
@@ -14,10 +23,6 @@ export default function ProductDetailScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  text: {
-    fontSize: 18,
+    backgroundColor: colors.background,
   },
 });
