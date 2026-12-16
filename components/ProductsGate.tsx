@@ -1,28 +1,33 @@
-import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import * as SplashScreen from 'expo-splash-screen';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { EmptyState } from '@/components/EmptyState';
+import { SplashView } from '@/components/SplashView';
 import { colors, radius, spacing, typography } from '@/constants/theme';
 import { useProducts } from '@/context/ProductContext';
+
+/** The splash shows for at least this long, so it doesn't just flash by. */
+const MIN_SPLASH_MS = 2000;
+
+const hideNativeSplash = () => SplashScreen.hide();
 
 /** Holds back every screen until the saved products are loaded, so none shows a false empty list. */
 export function ProductsGate({ children }: { children: ReactNode }) {
   const { loadStatus, retryLoad } = useProducts();
 
-  if (loadStatus === 'ready') return children;
+  const [minTimePassed, setMinTimePassed] = useState(false);
 
-  if (loadStatus === 'loading') {
-    return (
-      <View style={styles.screen}>
-        <ActivityIndicator
-          size="large"
-          color={colors.accentText}
-          accessibilityLabel="Loading products"
-          style={styles.spinner}
-        />
-      </View>
-    );
+  useEffect(() => {
+    const timer = setTimeout(() => setMinTimePassed(true), MIN_SPLASH_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (loadStatus === 'loading' || !minTimePassed) {
+    return <SplashView onReady={hideNativeSplash} />;
   }
+
+  if (loadStatus === 'ready') return children;
 
   return (
     <View style={styles.screen}>
@@ -49,9 +54,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     backgroundColor: colors.background,
-  },
-  spinner: {
-    alignSelf: 'center',
   },
   message: {
     flexShrink: 1,
