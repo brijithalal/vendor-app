@@ -15,6 +15,8 @@ export const colors = {
   border: '#E6E2D6',
   inactive: '#6E6A5E',
   error: '#C62828',
+  /** Dims the screen behind a dialog. */
+  overlay: 'rgba(28, 26, 20, 0.5)',
 } as const;
 
 export const spacing = {

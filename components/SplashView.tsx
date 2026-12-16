@@ -1,6 +1,9 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
-import { colors } from '@/constants/theme';
+import { colors, spacing, typography } from '@/constants/theme';
+
+/** Same as imageWidth in app.json, so the logo doesn't jump. */
+const LOGO_SIZE = 200;
 
 interface SplashViewProps {
   /** Called once the logo is visible, or has failed to load. */
@@ -8,18 +11,23 @@ interface SplashViewProps {
 }
 
 /**
- * Looks the same as the native splash screen set up in app.json and takes over from it.
+ * Takes over from the native splash screen set up in app.json, which can only show the logo,
+ * and adds the app name and tagline below it.
  * Unlike the native one, it also appears in Expo Go.
  */
 export function SplashView({ onReady }: SplashViewProps) {
   return (
-    <View style={styles.screen} accessible accessibilityLabel="Loading products">
+    <View style={styles.screen} accessible accessibilityLabel="Vendor App. Loading products">
       <Image
         source={require('@/assets/splash-icon.png')}
         fadeDuration={0}
         onLoadEnd={onReady}
         style={styles.logo}
       />
+      <View style={styles.text}>
+        <Text style={styles.name}>Vendor App</Text>
+        <Text style={styles.tagline}>Manage your products anytime</Text>
+      </View>
     </View>
   );
 }
@@ -31,9 +39,30 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.background,
   },
-  // Same size as imageWidth in app.json, so the logo doesn't jump.
   logo: {
-    width: 200,
-    height: 200,
+    width: LOGO_SIZE,
+    height: LOGO_SIZE,
+  },
+  // Outside the layout, so the logo stays centered like the native one.
+  text: {
+    position: 'absolute',
+    top: '50%',
+    left: 0,
+    right: 0,
+    marginTop: LOGO_SIZE / 2 + spacing.lg,
+    paddingHorizontal: spacing.xl,
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  name: {
+    ...typography.heading,
+    color: colors.textPrimary,
+    textAlign: 'center',
+  },
+  tagline: {
+    ...typography.cardTitle,
+    fontWeight: '400',
+    color: colors.textSecondary,
+    textAlign: 'center',
   },
 });

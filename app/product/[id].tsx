@@ -12,10 +12,12 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { EmptyState } from '@/components/EmptyState';
 import { ProductImage } from '@/components/ProductImage';
 import { colors, radius, spacing, typography } from '@/constants/theme';
 import { useProducts } from '@/context/ProductContext';
+import { useToast } from '@/context/ToastContext';
 import type { Product } from '@/types/product';
 import { formatPrice } from '@/utils/formatPrice';
 
@@ -25,27 +27,25 @@ export default function ProductDetailScreen() {
   // The URL can be opened from outside the app, so the ID may be missing or unknown.
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { getProductById, deleteProduct } = useProducts();
+  const showToast = useToast();
+  const [isConfirming, setIsConfirming] = useState(false);
   // Kept on screen while it is deleted, so "not found" doesn't flash before leaving.
   const [deleting, setDeleting] = useState<Product | null>(null);
   const product = deleting ?? (id ? getProductById(id) : undefined);
 
   const handleDelete = async (target: Product) => {
+    setIsConfirming(false);
     setDeleting(target);
 
     try {
       await deleteProduct(target.id);
       router.dismissTo('/');
+      showToast('Product deleted');
     } catch {
       setDeleting(null);
       Alert.alert("Couldn't delete product", 'Nothing was changed. Please try again.');
     }
   };
-
-  const confirmDelete = (target: Product) =>
-    Alert.alert('Delete product?', `"${target.name}" will be permanently deleted.`, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => handleDelete(target) },
-    ]);
 
   return (
     <View style={styles.screen}>
@@ -79,7 +79,7 @@ export default function ProductDetailScreen() {
               accessibilityLabel="Delete product"
               accessibilityState={{ disabled: !!deleting, busy: !!deleting }}
               disabled={!!deleting}
-              onPress={() => confirmDelete(product)}
+              onPress={() => setIsConfirming(true)}
               style={({ pressed }) => [
                 styles.action,
                 styles.deleteButton,
@@ -113,6 +113,15 @@ export default function ProductDetailScreen() {
               <Text style={[styles.actionText, styles.editText]}>Edit</Text>
             </Pressable>
           </View>
+
+          <ConfirmDialog
+            visible={isConfirming}
+            title="Delete product?"
+            message={`"${product.name}" will be permanently deleted.`}
+            confirmLabel="Delete"
+            onConfirm={() => handleDelete(product)}
+            onCancel={() => setIsConfirming(false)}
+          />
         </>
       ) : (
         <EmptyState
