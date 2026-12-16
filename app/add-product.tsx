@@ -2,10 +2,12 @@ import { useRouter } from 'expo-router';
 
 import { ProductForm } from '@/components/ProductForm';
 import { useProducts } from '@/context/ProductContext';
+import { useToast } from '@/context/ToastContext';
 
 export default function AddProductScreen() {
   const router = useRouter();
   const { addProduct } = useProducts();
+  const showToast = useToast();
 
   return (
     <ProductForm
@@ -16,6 +18,7 @@ export default function AddProductScreen() {
       onSubmit={async (details) => {
         await addProduct({ ...details, status: 'active' });
         router.dismissTo('/');
+        showToast('Product added');
       }}
     />
   );

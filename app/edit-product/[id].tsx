@@ -2,11 +2,13 @@ import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 
 import { ProductForm } from '@/components/ProductForm';
 import { useProducts } from '@/context/ProductContext';
+import { useToast } from '@/context/ToastContext';
 
 export default function EditProductScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { getProductById, updateProduct } = useProducts();
+  const showToast = useToast();
   const product = getProductById(id);
 
   // The details screen explains that the product doesn't exist.
@@ -29,6 +31,7 @@ export default function EditProductScreen() {
       onSubmit={async (details) => {
         await updateProduct(id, details);
         returnToDetails();
+        showToast('Product updated');
       }}
     />
   );
